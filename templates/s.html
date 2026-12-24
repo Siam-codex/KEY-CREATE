@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SIAM LIKE API - Ultra Premium Control Panel</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&family=Fira+Code:wght@500&display=swap" rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        :root {
+            --bg: #050811;
+            --card-bg: rgba(15, 23, 42, 0.75);
+            --card-border: rgba(255, 255, 255, 0.1);
+            --text-main: #f8fafc;
+            --text-sub: #94a3b8;
+            --accent: #3b82f6;
+            --accent-glow: rgba(59, 130, 246, 0.5);
+            --danger: #ef4444;
+            --success: #10b981;
+            --warning: #f59e0b;
+        }
+
+        /* Themes */
+        body.theme-love {
+            --bg: #1a050b;
+            --card-bg: rgba(60, 7, 23, 0.7);
+            --card-border: rgba(244, 63, 94, 0.25);
+            --accent: #f43f5e;
+            --accent-glow: rgba(244, 63, 94, 0.6);
+            --text-main: #fff1f2;
+            --text-sub: #fecdd3;
+        }
+
+        body.theme-matrix {
+            --bg: #011a13;
+            --card-bg: rgba(4, 47, 36, 0.7);
+            --card-border: rgba(16, 185, 129, 0.25);
+            --accent: #10b981;
+            --accent-glow: rgba(16, 185, 129, 0.6);
+            --text-main: #ecfdf5;
+            --text-sub: #a7f3d0;
+        }
+
+        body.theme-alone {
+            --bg: #111113;
+            --card-bg: rgba(28, 28, 30, 0.8);
+            --card-border: rgba(161, 161, 170, 0.25);
+            --accent: #a855f7;
+            --accent-glow: rgba(168, 85, 247, 0.5);
+            --text-main: #fafafa;
+            --text-sub: #a1a1aa;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text-main);
+            margin: 0;
+            padding: 15px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Dynamic Background Glow */
+        body::before {
+            content: '';
+            position: absolute;
+            width: 300px;
+            height: 300px;
+            background: var(--accent-glow);
+            filter: blur(120px);
+            border-radius: 50%;
+            top: 20%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 480px;
+            z-index: 10;
+        }
+
+        /* Glassmorphism Header */
+        .top-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            background: var(--card-bg);
+            backdrop-filter: blur(20px);
+            padding: 14px 20px;
+            border-radius: 22px;
+            border: 1px solid var(--card-border);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        .brand-logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 800;
+            font-size: 18px;
+            letter-spacing: 0.5px;
+        }
+
+        .logo-svg {
+            width: 44px;
+            height: 44px;
+            border-radius: 14px;
+            filter: drop-shadow(0 0 10px var(--accent-glow));
+        }
+
+        /* Mode Selector */
+        .mode-bar {
+            display: flex;
+            gap: 6px;
+            background: rgba(0, 0, 0, 0.4);
+            padding: 5px;
+            border-radius: 25px;
+            border: 1px solid var(--card-border);
+        }
+
+        .mode-btn {
+            border: none;
+            background: transparent;
+            font-size: 16px;
+            padding: 6px 10px;
+            border-radius: 50%;
+            cursor: pointer;
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .mode-btn.active {
+            background: var(--accent);
+            box-shadow: 0 0 12px var(--accent-glow);
+            transform: scale(1.15);
+        }
+
+        /* Main Glass Card */
+        .main-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(25px);
+            border-radius: 30px;
+            padding: 28px;
+            border: 1px solid var(--card-border);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6);
+            position: relative;
+        }
+
+        /* Inputs & Controls */
+        label {
+            font-size: 12px;
+            font-weight: 800;
+            color: var(--text-sub);
+            margin-bottom: 8px;
+            display: block;
+            letter-spacing: 0.8px;
+            text-transform: uppercase;
+        }
+
+        input {
+            width: 100%;
+            padding: 16px;
+            border: 1.5px solid var(--card-border);
+            border-radius: 16px;
+            outline: none;
+            font-size: 15px;
+            font-weight: 600;
+            margin-bottom: 18px;
+            background: rgba(0, 0, 0, 0.35);
+            color: var(--text-main);
+        }
+
+        input:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 20px var(--accent-glow);
+        }
+
+        .btn-action {
+            width: 100%;
+            padding: 16px;
+            background: var(--accent);
+            color: white;
+            border: none;
+            border-radius: 16px;
+            font-size: 16px;
+            font-weight: 800;
+            cursor: pointer;
+            box-shadow: 0 6px 25px var(--accent-glow);
+        }
+
+        .btn-action:hover {
+            transform: translateY(-2px);
+            filter: brightness(1.1);
+        }
+
+        .btn-action:active {
+            transform: translateY(0);
+        }
+
+        /* Dashboard Items */
+        .user-welcome {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 22px;
+            padding-bottom: 18px;
+            border-bottom: 1px solid var(--card-border);
+        }
+
+        .grid-stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+            margin-bottom: 18px;
+        }
+
+        .stat-box {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 16px;
+            border-radius: 20px;
+            border: 1px solid var(--card-border);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-box .title {
+            font-size: 11px;
+            color: var(--text-sub);
+            font-weight: 800;
+            letter-spacing: 0.5px;
+        }
+
+        .stat-box .value {
+            font-size: 26px;
+            font-weight: 800;
+            margin-top: 6px;
+        }
+
+        /* Usage Bar */
+        .usage-container {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 16px;
+            border-radius: 20px;
+            margin-bottom: 18px;
+            border: 1px solid var(--card-border);
+        }
+
+        .progress-bar-bg {
+            width: 100%;
+            height: 10px;
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 10px;
+            overflow: hidden;
+            margin-top: 10px;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            background: var(--accent);
+            width: 0%;
+            border-radius: 10px;
+            box-shadow: 0 0 12px var(--accent-glow);
+            transition: width 0.8s ease-in-out;
+        }
+
+        /* Token Box */
+        .token-box {
+            background: rgba(0, 0, 0, 0.4);
+            padding: 14px 18px;
+            border-radius: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border: 1px dashed var(--card-border);
+            margin-bottom: 20px;
+        }
+
+        .btn-copy {
+            background: var(--accent);
+            color: white;
+            border: none;
+            padding: 8px 14px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        /* Divider */
+        .date-divider {
+            display: flex;
+            align-items: center;
+            text-align: center;
+            margin: 22px 0 16px 0;
+        }
+
+        .date-divider::before, .date-divider::after {
+            content: '';
+            flex: 1;
+            border-bottom: 1px solid var(--card-border);
+        }
+
+        .date-badge {
+            background: rgba(255, 255, 255, 0.08);
+            color: var(--text-sub);
+            padding: 5px 14px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 1px;
+            border: 1px solid var(--card-border);
+        }
+
+        /* Activity Log & JSON Display */
+        .log-container {
+            background: rgba(0, 0, 0, 0.35);
+            padding: 18px;
+            border-radius: 22px;
+            border: 1px solid var(--card-border);
+        }
+
+        .log-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px dashed rgba(255, 255, 255, 0.08);
+            font-size: 13px;
+        }
+
+        .log-row:last-child {
+            border-bottom: none;
+        }
+
+        .badge-status {
+            padding: 5px 12px;
+            border-radius: 8px;
+            font-size: 11px;
+            font-weight: 800;
+        }
+
+        .badge-success { background: rgba(16, 185, 129, 0.2); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.3); }
+        .badge-danger { background: rgba(239, 68, 68, 0.2); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.3); }
+
+        .btn-view-json {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.08);
+            color: var(--text-main);
+            border: 1px solid var(--card-border);
+            padding: 12px;
+            border-radius: 14px;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            margin-top: 14px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-view-json:hover {
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .json-viewer {
+            display: none;
+            background: #03060d;
+            color: #38bdf8;
+            font-family: 'Fira Code', monospace;
+            padding: 16px;
+            border-radius: 16px;
+            font-size: 12px;
+            margin-top: 14px;
+            max-height: 250px;
+            overflow-y: auto;
+            border: 1px solid rgba(56, 189, 248, 0.25);
+            white-space: pre-wrap;
+            word-break: break-all;
+            line-height: 1.5;
+            box-shadow: inset 0 0 15px rgba(0, 0, 0, 0.8);
+        }
+
+        /* Fake Alarm */
+        .fake-alarm {
+            display: none;
+            background: rgba(239, 68, 68, 0.15);
+            color: #fca5a5;
+            border: 1.5px dashed var(--danger);
+            padding: 16px;
+            border-radius: 18px;
+            text-align: center;
+            font-weight: 700;
+            font-size: 14px;
+            margin-top: 15px;
+            animation: shake 0.4s ease-in-out;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-6px); }
+            75% { transform: translateX(6px); }
+        }
+
+        /* Floating Telegram Support */
+        .telegram-float {
+            position: fixed;
+            bottom: 25px;
+            right: 25px;
+            width: 58px;
+            height: 58px;
+            background: #229ed9;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 8px 25px rgba(34, 158, 217, 0.6);
+            color: white;
+            font-size: 26px;
+            text-decoration: none;
+            z-index: 999;
+            animation: floatPulse 2.5s infinite;
+        }
+
+        @keyframes floatPulse {
+            0%, 100% { transform: translateY(0) scale(1); }
+            50% { transform: translateY(-6px) scale(1.08); }
+        }
+
+        /* Particle Box */
+        #particleBox {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .particle {
+            position: absolute;
+            animation: floatUp 3.5s ease-out infinite;
+            font-size: 18px;
+        }
+
+        @keyframes floatUp {
+            0% { transform: translateY(100vh) scale(0.5) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(-10vh) scale(1.2) rotate(360deg); opacity: 0; }
+        }
+    </style>
+</head>
+<body class="theme-normal">
+
+    <div id="particleBox"></div>
+
+    <div class="app-container">
+        <!-- Header -->
+        <div class="top-header">
+            <div class="brand-logo">
+                <svg class="logo-svg" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <rect width="100" height="100" rx="25" fill="url(#grad1)"/>
+                    <path d="M30 65L20 35L40 48L50 25L60 48L80 35L70 65H30Z" fill="#FFF" fill-opacity="0.95"/>
+                    <circle cx="50" cy="72" r="4" fill="#FFD700"/>
+                    <defs>
+                        <linearGradient id="grad1" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" style="stop-color:#3b82f6;stop-opacity:1" />
+                            <stop offset="100%" style="stop-color:#1d4ed8;stop-opacity:1" />
+                        </linearGradient>
+                    </defs>
+                </svg>
+                <span>SIAM API</span>
+            </div>
+            
+            <!-- Themes -->
+            <div class="mode-bar">
+                <button class="mode-btn active" id="mNorm" onclick="switchTheme('normal')" title="Dark Mode">🌙</button>
+                <button class="mode-btn" id="mLove" onclick="switchTheme('love')" title="Love Mode">❤️</button>
+                <button class="mode-btn" id="mTech" onclick="switchTheme('matrix')" title="Matrix Mode">⚡</button>
+                <button class="mode-btn" id="mAlone" onclick="switchTheme('alone')" title="Alone Mode">🥀</button>
+            </div>
+        </div>
+
+        <div class="main-card">
+            
+            <!-- Login Form -->
+            <div id="loginBox">
+                <h3 style="margin-top:0; font-size: 22px; font-weight:800;">🔐 API Key Verification</h3>
+                <p style="color: var(--text-sub); font-size:13px; margin-bottom: 22px;">আপনার সিক্রেট API Key ব্যবহার করে লগইন করুন</p>
+                
+                <label for="keyInput">API SECRET KEY</label>
+                <input type="text" id="keyInput" placeholder="যেমন: SIAM -XXXXXXXX">
+                <button class="btn-action" onclick="login()">Verify & Login 🚀</button>
+
+                <!-- Fake Key Alert -->
+                <div id="fakeAlarmBox" class="fake-alarm">
+                    😂 ধরে ফেলছি মামা!<br>ফেক কি (Fake Key) দিয়ে চুরি করতে আসছো?<br>ADMIN☠️ চোর ধরা পড়ছে! 🚨
+                </div>
+            </div>
+
+            <!-- Dashboard -->
+            <div id="dashBox" style="display: none;">
+                <div class="user-welcome">
+                    <svg class="logo-svg" style="width:50px; height:50px;" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <rect width="100" height="100" rx="25" fill="url(#grad2)"/>
+                        <path d="M30 65L20 35L40 48L50 25L60 48L80 35L70 65H30Z" fill="#FFF"/>
+                        <defs>
+                            <linearGradient id="grad2" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" style="stop-color:#f59e0b;stop-opacity:1" />
+                                <stop offset="100%" style="stop-color:#d97706;stop-opacity:1" />
+                            </linearGradient>
+                        </defs>
+                    </svg>
+                    <div>
+                        <div style="font-size: 11px; color: var(--text-sub); font-weight:800; letter-spacing:1px;">WELCOME BACK</div>
+                        <div style="font-weight: 800; font-size: 18px;" id="dispKeyName">User</div>
+                    </div>
+                </div>
+
+                <!-- Stats Grid -->
+                <div class="grid-stats">
+                    <div class="stat-box">
+                        <div class="title">CREDITS LEFT</div>
+                        <div class="value" id="remLimit" style="color: var(--success);">0</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="title">TOTAL USED</div>
+                        <div class="value" id="usedLimit" style="color: var(--danger);">0</div>
+                    </div>
+                </div>
+
+                <!-- Usage Progress Bar -->
+                <div class="usage-container">
+                    <div style="display:flex; justify-content:space-between; font-size:13px; font-weight:700;">
+                        <span>Daily Limit Usage</span>
+                        <span id="usageText" style="color:var(--accent);">0 / 0</span>
+                    </div>
+                    <div class="progress-bar-bg">
+                        <div class="progress-bar-fill" id="progressFill"></div>
+                    </div>
+                </div>
+
+                <!-- API Key Token Box -->
+                <div class="token-box">
+                    <div>
+                        <div style="font-size:10px; color:var(--text-sub); font-weight:700;">YOUR ACTIVE KEY</div>
+                        <b id="tokenKeyDisp" style="font-size:14px; letter-spacing:0.5px;">KEY-XXXXX</b>
+                    </div>
+                    <button class="btn-copy" onclick="copyToken()">Copy</button>
+                </div>
+
+                <!-- Today Divider -->
+                <div class="date-divider">
+                    <span class="date-badge">─── TODAY / আজ ───</span>
+                </div>
+
+                <!-- Last Activity Box -->
+                <div class="log-container">
+                    <div style="font-size: 13px; font-weight: 800; color:var(--text-sub); margin-bottom:12px;">
+                        📌 LAST CALL LOG DETAILS
+                    </div>
+                    
+                    <div class="log-row">
+                        <span style="color:var(--text-sub);">Target UID:</span>
+                        <b id="lastUid" style="color:var(--accent); font-size:14px;">N/A</b>
+                    </div>
+                    <div class="log-row">
+                        <span style="color:var(--text-sub);">Call Time:</span>
+                        <b id="lastTime" style="color:var(--text-main);">Never Used</b>
+                    </div>
+                    <div class="log-row">
+                        <span style="color:var(--text-sub);">Credit Deducted:</span>
+                        <span id="creditBadge" class="badge-status badge-danger">Not Cut</span>
+                    </div>
+
+                    <button class="btn-view-json" onclick="toggleJsonResponse()">
+                        👁️ <span>View API Response JSON</span>
+                    </button>
+                    
+                    <!-- JSON Display Area -->
+                    <pre class="json-viewer" id="jsonViewerArea">No Response Data Available</pre>
+                </div>
+
+                <button class="btn-action" onclick="logout()" style="background:var(--danger); margin-top:22px; box-shadow:0 6px 25px rgba(239, 68, 68, 0.4);">Logout Account</button>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Floating Support -->
+    <a href="https://t.me/nayem_ofcl1" target="_blank" class="telegram-float" title="Contact Admin">✈️</a>
+
+    <script>
+        let currentKey = "";
+
+        // Login System
+        function login() {
+            const key = document.getElementById('keyInput').value.trim();
+            const fakeAlarm = document.getElementById('fakeAlarmBox');
+            fakeAlarm.style.display = 'none';
+
+            if (!key) { alert("দয়া করে আপনার API Key লিখুন!"); return; }
+
+            fetch('/user/info', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ key: key })
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.status === 'success') {
+                    currentKey = key;
+
+                    document.getElementById('loginBox').style.display = 'none';
+                    document.getElementById('dashBox').style.display = 'block';
+
+                    const total = data.data.total || 0;
+                    const used = data.data.used || 0;
+                    const remains = data.data.remains || 0;
+
+                    const dailyLimit = data.data.daily_limit || total;
+                    const dailyUsed = data.data.daily_used || used;
+
+                    document.getElementById('dispKeyName').innerText = key;
+                    document.getElementById('tokenKeyDisp').innerText = key;
+                    document.getElementById('remLimit').innerText = remains;
+                    document.getElementById('usedLimit').innerText = used;
+
+                    // FIX: Complete JSON Logging Logic
+                    const lastLog = data.data.last_use;
+                    const creditBadge = document.getElementById('creditBadge');
+
+                    if (lastLog && typeof lastLog === 'object') {
+                        document.getElementById('lastUid').innerText = lastLog.uid || 'N/A';
+                        document.getElementById('lastTime').innerText = lastLog.time || 'N/A';
+
+                        if (lastLog.credit_deducted) {
+                            creditBadge.innerText = "✅ Deducted (-1)";
+                            creditBadge.className = "badge-status badge-success";
+                        } else {
+                            creditBadge.innerText = "❌ Not Deducted";
+                            creditBadge.className = "badge-status badge-danger";
+                        }
+
+                        // Display Full JSON Response with formatting
+                        const jsonOutput = lastLog.full_response ? lastLog.full_response : lastLog;
+                        document.getElementById('jsonViewerArea').innerText = JSON.stringify(jsonOutput, null, 2);
+                    } else if (typeof lastLog === 'string') {
+                        document.getElementById('lastUid').innerText = lastLog;
+                        document.getElementById('lastTime').innerText = 'Recent';
+                        document.getElementById('jsonViewerArea').innerText = JSON.stringify(data, null, 2);
+                    }
+
+                    // Progress Bar Calculation
+                    document.getElementById('usageText').innerText = dailyUsed + " / " + dailyLimit;
+                    const percent = dailyLimit > 0 ? (dailyUsed / dailyLimit) * 100 : 0;
+                    document.getElementById('progressFill').style.width = Math.min(percent, 100) + '%';
+                } else {
+                    fakeAlarm.style.display = 'block';
+                }
+            })
+            .catch(() => { alert("সার্ভার কানেকশনে সমস্যা হচ্ছে!"); });
+        }
+
+        function logout() {
+            document.getElementById('loginBox').style.display = 'block';
+            document.getElementById('dashBox').style.display = 'none';
+            document.getElementById('keyInput').value = '';
+            document.getElementById('fakeAlarmBox').style.display = 'none';
+        }
+
+        function copyToken() {
+            navigator.clipboard.writeText(currentKey);
+            alert("API Token কপি করা হয়েছে! 🚀");
+        }
+
+        function toggleJsonResponse() {
+            const area = document.getElementById('jsonViewerArea');
+            area.style.display = (area.style.display === 'block') ? 'none' : 'block';
+        }
+
+        // Animated Theme Switcher & Effects
+        let particleInterval;
+        function switchTheme(theme) {
+            document.body.className = 'theme-' + theme;
+            document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+            
+            if(theme === 'normal') document.getElementById('mNorm').classList.add('active');
+            if(theme === 'love') document.getElementById('mLove').classList.add('active');
+            if(theme === 'matrix') document.getElementById('mTech').classList.add('active');
+            if(theme === 'alone') document.getElementById('mAlone').classList.add('active');
+
+            const pBox = document.getElementById('particleBox');
+            clearInterval(particleInterval);
+            pBox.innerHTML = '';
+
+            if (theme === 'love') {
+                particleInterval = setInterval(() => createParticle(['❤️', '💖', '💕', '👍', '✨']), 250);
+            } else if (theme === 'matrix') {
+                particleInterval = setInterval(() => createParticle(['⚡', '🟢', '1', '0', '💻']), 250);
+            } else if (theme === 'alone') {
+                particleInterval = setInterval(() => createParticle(['🥀', '🍂', '🍁', '🕯️']), 350);
+            }
+        }
+
+        function createParticle(emojis) {
+            const pBox = document.getElementById('particleBox');
+            const p = document.createElement('div');
+            p.classList.add('particle');
+            p.innerText = emojis[Math.floor(Math.random() * emojis.length)];
+            p.style.left = Math.random() * 100 + 'vw';
+            p.style.animationDuration = (Math.random() * 2 + 2.5) + 's';
+            pBox.appendChild(p);
+            setTimeout(() => { p.remove(); }, 3500);
+        }
+    </script>
+</body>
+</html>

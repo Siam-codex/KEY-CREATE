@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SIAM VIP ADMIN PANEL</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;700;800&family=Orbitron:wght@600;800;900&family=Fira+Code:wght@500;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-main: #030712;
+            --card-bg: rgba(17, 24, 39, 0.75);
+            --accent-color: #6366f1;
+            --danger-color: #ef4444;
+            --success-color: #10b981;
+            --warning-color: #f59e0b;
+            --neon-green: #00ff66;
+            --neon-cyan: #00e5ff;
+            --neon-pink: #ff00c8;
+            --text-main: #f9fafb;
+            --text-muted: #9ca3af;
+            --border-color: rgba(255, 255, 255, 0.1);
+            --rgb-gradient: linear-gradient(60deg, #ff0055, #00ff66, #00e5ff, #7a00ff);
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+            user-select: none;
+        }
+
+        body {
+            margin: 0; padding: 0;
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            min-height: 100vh;
+            overflow-x: hidden;
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(99, 102, 241, 0.15) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(239, 68, 68, 0.1) 0px, transparent 50%);
+        }
+
+        #securityBlurOverlay {
+            position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+            background: rgba(3, 7, 18, 0.98); backdrop-filter: blur(25px);
+            z-index: 99999; display: none; align-items: center; justify-content: center;
+            color: var(--danger-color); font-size: 24px; font-weight: bold;
+        }
+
+        /* LOGIN OVERLAY */
+        .login-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(3, 7, 18, 0.85); backdrop-filter: blur(20px);
+            display: flex; align-items: center; justify-content: center; z-index: 9999;
+        }
+
+        .login-box {
+            position: relative; width: 380px; padding: 35px 25px;
+            background: rgba(15, 23, 42, 0.9); border-radius: 20px;
+            text-align: center; box-shadow: 0 20px 50px rgba(0,0,0,0.8); overflow: hidden;
+        }
+
+        .login-box::before {
+            content: ''; position: absolute; top: -50%; left: -50%;
+            width: 200%; height: 200%;
+            background: conic-gradient(#ff0000, #ff7300, #fffb00, #00ffd5, #002bbf, #ff00c8, #ff0000);
+            animation: rotateRGB 4s linear infinite; z-index: -2;
+        }
+
+        .login-box::after {
+            content: ''; position: absolute; inset: 3px; background: #0f172a;
+            border-radius: 17px; z-index: -1;
+        }
+
+        @keyframes rotateRGB {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .profile-img-container {
+            width: 95px; height: 95px; margin: 0 auto 15px auto; border-radius: 50%;
+            padding: 3px; background: linear-gradient(45deg, #00ffd5, #ff00c8);
+            box-shadow: 0 0 15px rgba(0, 255, 213, 0.5);
+        }
+
+        .profile-img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
+
+        .login-box h2 {
+            font-family: 'Orbitron', sans-serif; font-size: 20px; letter-spacing: 2px; margin-bottom: 20px;
+            background: linear-gradient(90deg, #00ffd5, #ff00c8);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+        }
+
+        /* HEADER */
+        header {
+            background: rgba(15, 23, 42, 0.6); backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border-color); padding: 15px 30px;
+            display: flex; align-items: center; justify-content: space-between;
+            position: sticky; top: 0; z-index: 100;
+        }
+
+        .brand-title {
+            font-family: 'Orbitron', sans-serif; font-size: 22px; font-weight: 900;
+            cursor: pointer; letter-spacing: 3px;
+            background: linear-gradient(90deg, #ff00c8, #00ffd5, #fffb00, #ff00c8);
+            background-size: 300%; -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            animation: glowText 5s ease infinite; text-shadow: 0 0 20px rgba(99, 102, 241, 0.3);
+        }
+
+        @keyframes glowText {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .menu-btn {
+            background: rgba(255, 255, 255, 0.05); color: var(--text-main);
+            border: 1px solid var(--border-color); padding: 10px 18px; font-weight: 600;
+            border-radius: 10px; cursor: pointer;
+        }
+        .menu-btn:hover { background: var(--accent-color); border-color: var(--accent-color); }
+
+        /* SIDEBAR */
+        .sidebar {
+            height: 100%; width: 0; position: fixed; z-index: 1000; top: 0; left: 0;
+            background: #030712; overflow-x: hidden; padding-top: 60px;
+            border-right: 1px solid var(--border-color);
+        }
+        .sidebar a {
+            padding: 18px 25px; text-decoration: none; font-size: 15px; color: var(--text-muted);
+            display: flex; align-items: center; gap: 12px; font-weight: 600; cursor: pointer;
+        }
+        .sidebar a:hover { background: rgba(99, 102, 241, 0.1); color: #fff; }
+        .sidebar .closebtn { position: absolute; top: 15px; right: 20px; font-size: 28px; }
+
+        /* UI CONTAINERS & CARDS */
+        .container { padding: 40px 20px; max-width: 1050px; margin: auto; }
+
+        .card {
+            background: var(--card-bg); backdrop-filter: blur(20px);
+            border: 1px solid var(--border-color); padding: 35px; border-radius: 24px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4); display: none;
+        }
+        .card.active { display: block; animation: slideUp 0.4s ease-out; }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ---------------- RGB NEON STYLES FOR GENERATE CARD ---------------- */
+        .rgb-card-border {
+            position: relative; border-radius: 26px; padding: 2px;
+            background: var(--rgb-gradient); background-size: 300% 300%;
+            animation: rgbAnimation 4s linear infinite;
+            box-shadow: 0 0 30px rgba(0, 229, 255, 0.2);
+        }
+
+        @keyframes rgbAnimation {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .rgb-inner-card {
+            background: rgba(11, 19, 38, 0.95);
+            backdrop-filter: blur(25px);
+            padding: 35px; border-radius: 24px;
+        }
+
+        .neon-title {
+            font-family: 'Orbitron', sans-serif; font-size: 22px; font-weight: 900;
+            background: linear-gradient(90deg, var(--neon-cyan), var(--neon-green));
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            letter-spacing: 1.5px; margin-top: 0; margin-bottom: 25px;
+            text-shadow: 0 0 15px rgba(0, 229, 255, 0.3);
+        }
+
+        .form-group { margin-bottom: 20px; }
+        label { display: block; margin-bottom: 8px; font-size: 12px; font-weight: 700; color: var(--neon-cyan); text-transform: uppercase; letter-spacing: 1px; }
+
+        input[type="text"], input[type="number"], input[type="password"] {
+            width: 100%; padding: 14px 18px;
+            background: rgba(3, 7, 18, 0.8);
+            border: 1.5px solid rgba(0, 229, 255, 0.2);
+            border-radius: 14px; font-size: 15px; color: var(--text-main); outline: none;
+            font-family: 'Fira Code', monospace;
+        }
+        input:focus {
+            border-color: var(--neon-green);
+            box-shadow: 0 0 15px rgba(0, 255, 102, 0.3);
+        }
+
+        .btn-group { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 15px; }
+
+        .btn {
+            background: var(--accent-color); color: white; border: none;
+            padding: 12px 24px; border-radius: 12px; cursor: pointer;
+            font-size: 14px; font-weight: 700; letter-spacing: 0.5px;
+        }
+        .btn:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(99, 102, 241, 0.4); }
+        .btn-danger { background: var(--danger-color); }
+        .btn-danger:hover { box-shadow: 0 8px 20px rgba(239, 68, 68, 0.4); }
+
+        /* NEON GENERATE BUTTON */
+        .btn-neon-gen {
+            width: 100%; padding: 16px;
+            background: linear-gradient(90deg, #ff00c8, #00e5ff, #00ff66);
+            background-size: 200% 200%;
+            color: #000; border: none; border-radius: 14px;
+            font-family: 'Orbitron', sans-serif; font-size: 15px; font-weight: 900;
+            cursor: pointer; letter-spacing: 2px; text-transform: uppercase;
+            box-shadow: 0 0 20px rgba(0, 229, 255, 0.4);
+            animation: rgbAnimation 3s ease infinite;
+        }
+        .btn-neon-gen:active { transform: scale(0.98); }
+        
+        /* Pulse Loading Animation for Button */
+        .btn-neon-gen.loading {
+            pointer-events: none; opacity: 0.8;
+            animation: pulseBtn 0.8s infinite alternate;
+        }
+        @keyframes pulseBtn {
+            0% { transform: scale(1); box-shadow: 0 0 10px rgba(0, 255, 102, 0.4); }
+            100% { transform: scale(0.99); box-shadow: 0 0 25px rgba(255, 0, 200, 0.8); }
+        }
+
+        /* ANIMATED SUCCESS RESULT CARD */
+        .gen-result {
+            margin-top: 25px; padding: 20px;
+            background: rgba(0, 255, 102, 0.08);
+            border: 1.5px solid var(--neon-green);
+            border-radius: 18px; display: none; word-break: break-all;
+            box-shadow: 0 0 25px rgba(0, 255, 102, 0.2);
+            animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes popIn {
+            0% { opacity: 0; transform: scale(0.8) translateY(10px); }
+            100% { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        .success-head {
+            font-family: 'Orbitron', sans-serif; font-size: 18px; font-weight: 800;
+            color: var(--neon-green); text-shadow: 0 0 10px rgba(0, 255, 102, 0.5);
+            display: flex; align-items: center; gap: 8px; margin-bottom: 12px;
+        }
+
+        .key-display-box {
+            background: rgba(3, 7, 18, 0.9); padding: 12px 16px; border-radius: 12px;
+            border: 1px dashed var(--neon-cyan); margin: 10px 0;
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .key-code { font-family: 'Fira Code', monospace; font-size: 16px; color: var(--neon-cyan); font-weight: bold; }
+
+        .btn-copy-sm {
+            background: var(--neon-cyan); color: #000; border: none;
+            padding: 6px 14px; border-radius: 8px; cursor: pointer;
+            font-weight: 800; font-size: 12px;
+        }
+
+        .info-grid {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 15px; margin: 25px 0;
+        }
+        .info-box {
+            background: rgba(3, 7, 18, 0.5); padding: 18px; border-radius: 14px;
+            border: 1px solid var(--border-color);
+        }
+        .info-box span { display: block; font-size: 12px; color: var(--text-muted); font-weight: 600; }
+        .info-box strong { font-size: 20px; color: var(--text-main); margin-top: 5px; display: block; }
+
+        /* TABLES */
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th, td { border-bottom: 1px solid var(--border-color); padding: 16px; text-align: left; font-size: 14px; }
+        th { background: rgba(3, 7, 18, 0.4); color: var(--text-muted); font-weight: 700; text-transform: uppercase; font-size: 12px; }
+        
+        .badge { padding: 5px 10px; border-radius: 8px; font-size: 12px; font-weight: 700; }
+        .badge-success { background: rgba(16, 185, 129, 0.2); color: var(--success-color); }
+        .badge-danger { background: rgba(239, 68, 68, 0.2); color: var(--danger-color); }
+
+        .sheihk-modal {
+            position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+            background: rgba(0,0,0,0.85); backdrop-filter: blur(15px);
+            display: none; align-items: center; justify-content: center; z-index: 10000;
+        }
+        .sheihk-modal-content {
+            background: rgba(15, 23, 42, 0.95); padding: 40px; border-radius: 24px; text-align: center;
+            border: 2px solid #00ffd5; box-shadow: 0 0 50px rgba(0, 255, 213, 0.3);
+            max-width: 450px; width: 90%;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- SCREEN PROTECTION OVERLAY -->
+    <div id="securityBlurOverlay">
+        ⚠️ PRIVACY PROTECTED! SCREENSHOT / ACCESS RESTRICTED! ⚠️
+    </div>
+
+    <!-- 1. LOGIN OVERLAY -->
+    <div id="loginOverlay" class="login-overlay">
+        <div class="login-box">
+            <div class="profile-img-container">
+                <img src="https://cdn.phototourl.com/anon/2026-12-21-75d35f04-39e2-4f15-b868-94a6a55ea503.png" alt="Owner Pic" class="profile-img">
+            </div>
+            <h2>SIAM ACCESS</h2>
+            <div class="form-group">
+                <input type="password" id="secretInput" placeholder="Enter Secret Key...">
+            </div>
+            <button class="btn" style="width: 100%;" onclick="verifyLogin()">UNLOCK DASHBOARD</button>
+        </div>
+    </div>
+
+    <!-- HEADER -->
+    <header>
+        <button class="menu-btn" onclick="toggleNav()">☰ MENU</button>
+        <div class="brand-title" onclick="openSheihkEffect()">👑 SIAM</div>
+    </header>
+
+    <!-- SIDEBAR -->
+    <div id="mySidebar" class="sidebar">
+        <a href="javascript:void(0)" class="closebtn" onclick="toggleNav()">&times;</a>
+        <a onclick="showPage('generatePage')">🔑 1. Generate Key</a>
+        <a onclick="showPage('managePage')">⚙️ 2. Manage / Edit Key</a>
+        <a onclick="showPage('checkPage')">📊 3. Check All Keys</a>
+    </div>
+
+    <div class="container">
+        
+        <!-- PAGE 1: GENERATE KEY (RGB NEON DESIGN) -->
+        <div id="generatePage" class="card active" style="padding: 0; background: transparent; border: none; box-shadow: none;">
+            <div class="rgb-card-border">
+                <div class="rgb-inner-card">
+                    <h2 class="neon-title">⚡ GENERATE VIP KEY</h2>
+                    
+                    <div class="form-group">
+                        <label>Key Name :</label>
+                        <input type="text" id="genName" placeholder="খালি রাখলে অটো জেনারেট হবে">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Total :</label>
+                        <input type="number" id="genLimit" placeholder="যেমন: 100">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Daily :</label>
+                        <input type="number" id="genDaily" placeholder="যেমন: 10">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Day :</label>
+                        <input type="number" id="genDay" placeholder="যেমন: 30 (দিন)">
+                    </div>
+
+                    <button class="btn-neon-gen" id="genBtn" onclick="generateKey()">
+                        🚀 GENERATE KEY
+                    </button>
+
+                    <div id="genOutput" class="gen-result"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- PAGE 2: MANAGE & SEARCH KEY -->
+        <div id="managePage" class="card">
+            <h2 style="margin-top: 0;">⚙️ Manage / Edit Key</h2>
+            <div class="form-group">
+                <label>Search Key Name</label>
+                <input type="text" id="searchKeyInput" placeholder="Key লিখে সার্চ করুন">
+            </div>
+            <button class="btn" onclick="searchKey()">Search Key</button>
+
+            <div id="searchResult" style="display: none;">
+                <hr style="border-color: var(--border-color); margin: 30px 0;">
+                
+                <div class="info-grid">
+                    <div class="info-box">
+                        <span>KEY NAME</span>
+                        <strong id="resName" style="color:var(--accent-color);">-</strong>
+                    </div>
+                    <div class="info-box">
+                        <span>TOTAL LIMIT</span>
+                        <strong id="resTotal">0</strong>
+                    </div>
+                    <div class="info-box">
+                        <span>USED</span>
+                        <strong id="resUsed">0</strong>
+                    </div>
+                    <div class="info-box">
+                        <span>REMAINS</span>
+                        <strong id="resRemains" style="color:var(--success-color);">0</strong>
+                    </div>
+                    <div class="info-box">
+                        <span>DAILY LIMIT</span>
+                        <strong id="resDaily" style="color:var(--warning-color);">0</strong>
+                    </div>
+                    <div class="info-box">
+                        <span>STATUS</span>
+                        <strong id="resStatus">-</strong>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Modify Total Limit Amount</label>
+                    <input type="number" id="modAmount" placeholder="পরিমাণ লিখুন">
+                </div>
+                <div class="btn-group">
+                    <button class="btn" onclick="modifyLimit('add')">➕ Add Limit</button>
+                    <button class="btn btn-danger" onclick="modifyLimit('deduct')">➖ Remove Limit</button>
+                </div>
+
+                <div class="form-group" style="margin-top: 25px;">
+                    <label>New Daily Limit</label>
+                    <input type="number" id="newDailyLimit" placeholder="নতুন ডেইলি লিমিট">
+                </div>
+                <button class="btn" onclick="updateDailyLimit()">🔄 Update Daily Limit</button>
+
+                <div style="margin-top: 30px;">
+                    <label>Blacklist Management</label>
+                    <div class="btn-group">
+                        <button class="btn btn-danger" onclick="toggleBlacklist('blacklist')">😈 Blacklist Key</button>
+                        <button class="btn" style="background:var(--success-color);" onclick="toggleBlacklist('unblacklist')">✅ Unblacklist Key</button>
+                    </div>
+                </div>
+
+                <div style="margin-top: 35px; border-top: 1px solid var(--border-color); padding-top: 20px;">
+                    <button class="btn btn-danger" onclick="deleteCurrentKey()">🗑️ Permanent Delete Key</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- PAGE 3: CHECK ALL KEYS -->
+        <div id="checkPage" class="card">
+            <h2 style="margin-top: 0;">📊 All Active Keys List</h2>
+            <button class="btn" onclick="loadAllKeys()">Refresh List</button>
+            <div style="overflow-x:auto; margin-top: 20px;">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Key Name</th>
+                            <th>Total Limit</th>
+                            <th>Used</th>
+                            <th>Remains</th>
+                            <th>Daily Limit</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="keysTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- SHEIHK CLICK SPECIAL MODAL -->
+    <div id="sheihkModal" class="sheihk-modal">
+        <div class="sheihk-modal-content">
+            <h1 style="font-family:'Orbitron'; color:#00ffd5; margin-top:0;">👑 SIAM SYSTEM</h1>
+            <p style="color:var(--text-muted); font-size:15px; line-height: 1.6;">
+                Welcome to the official <b>SIAM Master Dashboard</b>.<br>
+                High performance, secure API server environment.
+            </p>
+            <button class="btn" onclick="closeSheihkModal()">Close Window</button>
+        </div>
+    </div>
+
+    <script>
+        let secret = "{{ secret }}";
+
+        function verifyLogin() {
+            const inputVal = document.getElementById('secretInput').value.trim();
+            if(inputVal === secret || inputVal === "Sheihk") {
+                document.getElementById('loginOverlay').style.display = 'none';
+            } else {
+                alert("❌ Wrong Secret Key!");
+            }
+        }
+
+        function toggleNav() {
+            const sidebar = document.getElementById("mySidebar");
+            sidebar.style.width = sidebar.style.width === "280px" ? "0" : "280px";
+        }
+
+        function showPage(pageId) {
+            document.querySelectorAll('.card').forEach(c => c.classList.remove('active'));
+            document.getElementById(pageId).classList.add('active');
+            toggleNav();
+            if(pageId === 'checkPage') loadAllKeys();
+        }
+
+        function openSheihkEffect() {
+            document.getElementById('sheihkModal').style.display = 'flex';
+        }
+        function closeSheihkModal() {
+            document.getElementById('sheihkModal').style.display = 'none';
+        }
+
+        // GENERATE KEY WITH ANIMATION & NEW DAY FIELD
+        function generateKey() {
+            const name = document.getElementById('genName').value;
+            const limit = document.getElementById('genLimit').value;
+            const daily = document.getElementById('genDaily').value || 0;
+            const day = document.getElementById('genDay').value || 0;
+            
+            const btn = document.getElementById('genBtn');
+            const out = document.getElementById('genOutput');
+
+            if(!limit) { alert("Please set a Total Limit!"); return; }
+
+            // Button Loading Animation
+            btn.classList.add('loading');
+            btn.innerText = "GENERATING KEY... ⚡";
+            out.style.display = 'none';
+
+            fetch(`/admin/api/generate?secret=${secret}&name=${encodeURIComponent(name)}&limit=${limit}&daily=${daily}&day=${day}`)
+            .then(res => res.json())
+            .then(data => {
+                setTimeout(() => {
+                    btn.classList.remove('loading');
+                    btn.innerText = "🚀 GENERATE KEY";
+
+                    if(data.status === 'success' || data.key) {
+                        const generatedKey = data.key || name || "SIAM-VIP-KEY";
+                        
+                        out.style.display = 'block';
+                        out.innerHTML = `
+                            <div class="success-head">
+                                Suscsfull ✅
+                            </div>
+                            <div style="font-size: 13px; color: var(--text-muted);">
+                                Key Details & Validity Generated:
+                            </div>
+                            <div class="key-display-box">
+                                <span class="key-code" id="createdKeyCode">${generatedKey}</span>
+                                <button class="btn-copy-sm" onclick="copyCreatedKey()">COPY 📋</button>
+                            </div>
+                            <div style="font-size: 12px; color: #94a3b8; display:flex; gap:15px; margin-top:8px;">
+                                <span><b>Total:</b> ${limit}</span>
+                                <span><b>Daily:</b> ${daily}</span>
+                                <span><b>Validity:</b> ${day} Days</span>
+                            </div>
+                        `;
+                    } else {
+                        alert(data.message || "Failed to generate key!");
+                    }
+                }, 600); // Small aesthetic delay for smooth animation
+            })
+            .catch(() => {
+                btn.classList.remove('loading');
+                btn.innerText = "🚀 GENERATE KEY";
+                alert("Server error occurred!");
+            });
+        }
+
+        function copyCreatedKey() {
+            const keyCode = document.getElementById('createdKeyCode').innerText;
+            navigator.clipboard.writeText(keyCode);
+            alert("Key copied to clipboard! 🚀");
+        }
+
+        function searchKey() {
+            const key = document.getElementById('searchKeyInput').value;
+            if(!key) return;
+
+            fetch(`/admin/api/get_key?secret=${secret}&key=${encodeURIComponent(key)}`)
+            .then(res => res.json())
+            .then(data => {
+                if(data.status === 'success') {
+                    document.getElementById('searchResult').style.display = 'block';
+                    document.getElementById('resName').innerText = data.key;
+                    document.getElementById('resTotal').innerText = data.data.total;
+                    document.getElementById('resUsed').innerText = data.data.used;
+                    document.getElementById('resRemains').innerText = data.data.remains;
+                    document.getElementById('resDaily').innerText = data.data.daily_limit || 0;
+                    
+                    const isBlack = data.data.blacklisted;
+                    document.getElementById('resStatus').innerHTML = isBlack 
+                        ? `<span class="badge badge-danger">😈 Blacklisted</span>` 
+                        : `<span class="badge badge-success">✅ Active</span>`;
+                } else {
+                    alert("Key not found!");
+                    document.getElementById('searchResult').style.display = 'none';
+                }
+            });
+        }
+
+        function modifyLimit(action) {
+            const key = document.getElementById('resName').innerText;
+            const amount = document.getElementById('modAmount').value;
+            if(!amount) { alert("Enter amount!"); return; }
+
+            fetch(`/admin/api/modify?secret=${secret}&key=${encodeURIComponent(key)}&amount=${amount}&action=${action}`)
+            .then(res => res.json())
+            .then(data => {
+                alert(data.message);
+                searchKey();
+            });
+        }
+
+        function updateDailyLimit() {
+            const key = document.getElementById('resName').innerText;
+            const daily = document.getElementById('newDailyLimit').value;
+            if(!daily) { alert("Enter new daily limit!"); return; }
+
+            fetch(`/admin/api/update_daily?secret=${secret}&key=${encodeURIComponent(key)}&daily=${daily}`)
+            .then(res => res.json())
+            .then(data => {
+                alert(data.message);
+                searchKey();
+            });
+        }
+
+        function toggleBlacklist(type) {
+            const key = document.getElementById('resName').innerText;
+            const endpoint = type === 'blacklist' ? 'blacklist_key' : 'unblacklist_key';
+            
+            fetch(`/admin/api/${endpoint}?secret=${secret}&key=${encodeURIComponent(key)}`)
+            .then(res => res.json())
+            .then(data => {
+                alert(data.message);
+                searchKey();
+            });
+        }
+
+        function deleteCurrentKey() {
+            const key = document.getElementById('resName').innerText;
+            if(confirm(`Are you sure you want to delete '${key}' permanently?`)) {
+                deleteKey(key);
+            }
+        }
+
+        function deleteKey(keyName) {
+            fetch(`/admin/api/delete_key?secret=${secret}&key=${encodeURIComponent(keyName)}`)
+            .then(res => res.json())
+            .then(data => {
+                alert(data.message);
+                document.getElementById('searchResult').style.display = 'none';
+                if(document.getElementById('checkPage').classList.contains('active')) {
+                    loadAllKeys();
+                }
+            });
+        }
+
+        function loadAllKeys() {
+            fetch(`/admin/api/all_keys?secret=${secret}`)
+            .then(res => res.json())
+            .then(keys => {
+                const tbody = document.getElementById('keysTableBody');
+                tbody.innerHTML = '';
+                for (const [k, v] of Object.entries(keys)) {
+                    const statusBadge = v.blacklisted 
+                        ? `<span class="badge badge-danger">😈 Blacklisted</span>` 
+                        : `<span class="badge badge-success">✅ Active</span>`;
+                    
+                    tbody.innerHTML += `<tr>
+                        <td><b>${k}</b></td>
+                        <td>${v.total}</td>
+                        <td>${v.used}</td>
+                        <td><b style="color:var(--success-color);">${v.remains}</b></td>
+                        <td>${v.daily_limit || 0}</td>
+                        <td>${statusBadge}</td>
+                        <td>
+                            <button class="btn btn-danger" style="padding: 6px 12px; font-size: 12px;" onclick="if(confirm('Delete Key ${k}?')) deleteKey('${k}')">Delete</button>
+                        </td>
+                    </tr>`;
+                }
+            });
+        }
+
+        // SECURITY LAYER
+        document.addEventListener('contextmenu', e => e.preventDefault());
+        document.addEventListener('keydown', e => {
+            if (e.key === 'PrintScreen' || (e.ctrlKey && (e.key === 'p' || e.key === 's' || e.key === 'u')) || (e.ctrlKey && e.shiftKey && e.key === 'I')) {
+                e.preventDefault();
+                const overlay = document.getElementById('securityBlurOverlay');
+                overlay.style.display = 'flex';
+                setTimeout(() => { overlay.style.display = 'none'; }, 3000);
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SIAM API - Ultimate VIP Control Console</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800;900&family=Rajdhani:wght@600;700&family=Fira+Code:wght@500;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-dark: #020617;
+            --card-bg: rgba(15, 23, 42, 0.75);
+            --card-border: rgba(99, 102, 241, 0.2);
+            --text-bright: #f8fafc;
+            --text-muted: #64748b;
+            --neon-green: #10b981;
+            --neon-green-glow: rgba(16, 185, 129, 0.4);
+            --neon-red: #f43f5e;
+            --neon-red-glow: rgba(244, 63, 94, 0.4);
+            --neon-purple: #a855f7;
+            --neon-cyan: #06b6d4;
+            --neon-cyan-glow: rgba(6, 182, 212, 0.4);
+            --neon-gold: #f59e0b;
+            --rgb-gradient: linear-gradient(135deg, #6366f1, #a855f7, #ec4899, #06b6d4);
+        }
+
+        body.theme-love {
+            --rgb-gradient: linear-gradient(135deg, #ec4899, #f43f5e, #fb7185, #d946ef);
+            --neon-green: #f472b6; --neon-cyan: #fb7185; --neon-purple: #e879f9;
+        }
+        body.theme-cyber {
+            --rgb-gradient: linear-gradient(135deg, #10b981, #06b6d4, #3b82f6, #10b981);
+            --neon-green: #34d399; --neon-cyan: #22d3ee; --neon-purple: #38bdf8;
+        }
+        body.theme-dark {
+            --rgb-gradient: linear-gradient(135deg, #334155, #475569, #1e293b, #0f172a);
+            --neon-green: #38bdf8; --neon-cyan: #818cf8; --neon-purple: #c084fc;
+        }
+
+        * { box-sizing: border-box; transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1); user-select: none; margin: 0; padding: 0; }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-bright);
+            padding: 20px 12px;
+            display: flex; justify-content: center; align-items: center; min-height: 100vh;
+            font-family: 'Rajdhani', sans-serif;
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(99, 102, 241, 0.15) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(168, 85, 247, 0.15) 0px, transparent 50%);
+            background-attachment: fixed;
+        }
+
+        .app-container { width: 100%; max-width: 460px; position: relative; }
+
+        /* Top Header */
+        .top-header {
+            display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;
+            background: var(--card-bg); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+            padding: 14px 20px; border-radius: 20px; border: 1px solid var(--card-border);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.5); position: relative; z-index: 50;
+        }
+
+        .brand-logo {
+            font-family: 'Orbitron', sans-serif; font-weight: 900; font-size: 18px;
+            background: linear-gradient(90deg, #38bdf8, #a855f7, #f43f5e);
+            background-size: 200% auto;
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            animation: textGradient 4s linear infinite; letter-spacing: 1.5px;
+        }
+
+        @keyframes textGradient {
+            to { background-position: 200% center; }
+        }
+
+        .btn-settings {
+            background: rgba(255, 255, 255, 0.03); border: 1px solid var(--card-border);
+            color: var(--text-bright); padding: 8px 14px; border-radius: 12px; font-weight: 700;
+            font-size: 11px; cursor: pointer; display: flex; align-items: center; gap: 6px;
+            letter-spacing: 1px; font-family: 'Orbitron', sans-serif;
+        }
+        .btn-settings:hover { background: rgba(255, 255, 255, 0.08); border-color: var(--neon-cyan); }
+
+        .settings-dropdown {
+            display: none; position: absolute; top: 64px; right: 20px; z-index: 1000;
+            background: rgba(15, 23, 42, 0.95); backdrop-filter: blur(25px);
+            border: 1px solid var(--card-border); border-radius: 16px; padding: 10px; width: 200px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.8);
+        }
+        .settings-dropdown.show { display: block; animation: fadeIn 0.25s cubic-bezier(0.16, 1, 0.3, 1); }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px) scale(0.95); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .theme-opt {
+            padding: 10px 14px; border-radius: 10px; font-size: 12px; font-weight: 700;
+            cursor: pointer; margin-bottom: 4px; color: var(--text-muted); font-family: 'Rajdhani', sans-serif;
+        }
+        .theme-opt:hover { background: rgba(255, 255, 255, 0.06); color: var(--text-bright); }
+
+        /* RGB Main Card Wrapper */
+        .rgb-wrapper {
+            position: relative; border-radius: 28px; padding: 1px;
+            background: var(--rgb-gradient); background-size: 300% 300%; 
+            animation: rgbAnimation 6s ease infinite;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7);
+        }
+        .rgb-wrapper.error-state {
+            background: var(--neon-red) !important;
+            animation: shake 0.4s ease-in-out !important;
+            box-shadow: 0 0 40px var(--neon-red-glow) !important;
+        }
+
+        @keyframes rgbAnimation {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-8px); }
+            40%, 80% { transform: translateX(8px); }
+        }
+
+        .main-card { 
+            background: var(--card-bg); backdrop-filter: blur(30px); -webkit-backdrop-filter: blur(30px);
+            border-radius: 27px; padding: 24px; 
+        }
+
+        .input-label { 
+            font-family: 'Orbitron', sans-serif; font-size: 10px; font-weight: 800; 
+            color: var(--neon-cyan); display: block; margin-bottom: 8px; letter-spacing: 1.5px; 
+            text-transform: uppercase;
+        }
+
+        input {
+            width: 100%; padding: 16px 18px; border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 16px; outline: none; font-size: 14px; font-weight: 600; margin-bottom: 18px;
+            background: rgba(2, 6, 23, 0.6); color: var(--text-bright); font-family: 'Fira Code', monospace;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.4);
+        }
+        input:focus { border-color: var(--neon-cyan); box-shadow: 0 0 20px var(--neon-cyan-glow); }
+
+        .btn-action {
+            width: 100%; padding: 16px; background: linear-gradient(135deg, #6366f1, #a855f7);
+            color: white; border: none; border-radius: 16px; font-family: 'Orbitron', sans-serif; 
+            font-size: 12px; font-weight: 800; cursor: pointer; letter-spacing: 1.5px;
+            box-shadow: 0 10px 25px -5px rgba(168, 85, 247, 0.5); position: relative; overflow: hidden;
+        }
+        .btn-action:hover { transform: translateY(-2px); box-shadow: 0 15px 30px -5px rgba(168, 85, 247, 0.7); }
+        .btn-action:active { transform: translateY(0); }
+        .btn-logout { background: linear-gradient(135deg, #f43f5e, #e11d48); box-shadow: 0 10px 25px -5px var(--neon-red-glow); margin-top: 16px; }
+
+        /* Dashboard Items */
+        .user-profile {
+            display: flex; justify-content: space-between; align-items: center;
+            background: rgba(255, 255, 255, 0.02); border: 1px solid var(--card-border);
+            padding: 16px 20px; border-radius: 20px; margin-bottom: 16px;
+        }
+        .user-tag { font-size: 9px; color: var(--text-muted); font-weight: 800; letter-spacing: 1.5px; font-family: 'Orbitron', sans-serif; }
+        .user-name { font-family: 'Fira Code', monospace; font-size: 15px; font-weight: 700; color: var(--neon-green); text-shadow: 0 0 12px var(--neon-green-glow); margin-top: 2px;}
+        .status-online { 
+            color: var(--neon-green); font-size: 11px; font-weight: 800; font-family: 'Orbitron', sans-serif;
+            background: rgba(16, 185, 129, 0.1); padding: 6px 12px; border-radius: 20px; border: 1px solid var(--neon-green-glow);
+        }
+
+        .notice-banner {
+            background: rgba(245, 158, 11, 0.08); border: 1px solid rgba(245, 158, 11, 0.3);
+            padding: 12px 16px; border-radius: 16px; margin-bottom: 16px;
+            color: var(--neon-gold); font-size: 13px; font-weight: 700;
+            display: flex; align-items: center; gap: 10px;
+        }
+
+        .exp-card {
+            background: rgba(255, 255, 255, 0.02); border: 1px solid var(--card-border);
+            border-left: 4px solid var(--neon-gold); padding: 14px 18px; border-radius: 18px;
+            margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center;
+        }
+        .exp-title { font-size: 9px; color: var(--text-muted); font-weight: 800; letter-spacing: 1.5px; font-family: 'Orbitron', sans-serif; }
+        .exp-value { font-family: 'Fira Code', monospace; font-size: 13px; font-weight: 700; color: var(--neon-gold); margin-top: 4px; }
+
+        /* Stats Grid */
+        .grid-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
+        .stat-card { 
+            background: rgba(2, 6, 23, 0.4); padding: 16px; border-radius: 18px; 
+            border: 1px solid var(--card-border); position: relative; overflow: hidden;
+        }
+        .stat-card::before { content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 3px; }
+        .stat-card.green::before { background: var(--neon-green); }
+        .stat-card.red::before { background: var(--neon-red); }
+        .stat-card.cyan::before { background: var(--neon-cyan); }
+        .stat-card.purple::before { background: var(--neon-purple); }
+
+        .stat-card .title { font-size: 9px; color: var(--text-muted); font-weight: 800; letter-spacing: 1px; font-family: 'Orbitron', sans-serif; }
+        .stat-card .value { font-family: 'Orbitron', sans-serif; font-size: 22px; font-weight: 900; margin-top: 6px; }
+
+        /* Progress Bar */
+        .usage-card { background: rgba(2, 6, 23, 0.4); padding: 16px; border-radius: 18px; border: 1px solid var(--card-border); margin-bottom: 16px; }
+        .usage-header { display: flex; justify-content: space-between; font-size: 10px; font-weight: 800; font-family: 'Orbitron', sans-serif; letter-spacing: 1px; }
+        .usage-text { color: var(--neon-cyan); font-family: 'Fira Code', monospace; font-size: 12px; }
+        .progress-bar-bg { width: 100%; height: 8px; background: rgba(255, 255, 255, 0.05); border-radius: 10px; overflow: hidden; margin-top: 10px; }
+        .rgb-progress-fill { 
+            height: 100%; background: linear-gradient(90deg, var(--neon-cyan), var(--neon-green)); 
+            border-radius: 10px; width: 0%; transition: width 0.8s cubic-bezier(0.16, 1, 0.3, 1); 
+            box-shadow: 0 0 12px var(--neon-cyan-glow);
+        }
+
+        /* Endpoint Card */
+        .endpoint-card {
+            background: rgba(2, 6, 23, 0.6); padding: 16px; border-radius: 18px;
+            border: 1px dashed rgba(6, 182, 212, 0.4); margin-bottom: 16px;
+        }
+        .endpoint-url {
+            font-size: 11px; color: var(--neon-cyan); font-family: 'Fira Code', monospace;
+            word-break: break-all; margin: 10px 0; background: rgba(0,0,0,0.5); padding: 10px 12px; border-radius: 10px;
+            border: 1px solid rgba(255,255,255,0.03);
+        }
+
+        .btn-copy-sm {
+            background: linear-gradient(135deg, var(--neon-cyan), #3b82f6); color: #fff; border: none; padding: 10px;
+            border-radius: 10px; cursor: pointer; font-size: 10px; font-weight: 800; width: 100%;
+            font-family: 'Orbitron', sans-serif; letter-spacing: 1px;
+        }
+        .btn-copy-sm:hover { opacity: 0.9; }
+
+        /* History Logs */
+        .history-card { background: rgba(2, 6, 23, 0.4); padding: 18px; border-radius: 20px; border: 1px solid var(--card-border); }
+        .log-item { background: rgba(255, 255, 255, 0.02); border: 1px solid rgba(255, 255, 255, 0.04); border-radius: 14px; padding: 12px 14px; margin-top: 10px; }
+        .log-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+        .log-name { font-size: 13px; font-weight: 800; color: var(--neon-cyan); }
+        .log-uid { font-size: 10px; color: var(--text-muted); font-family: 'Fira Code', monospace; margin-top: 2px; }
+        .log-likes { font-size: 11px; color: var(--neon-green); font-weight: 800; margin-top: 4px; font-family: 'Orbitron', sans-serif;}
+        .log-time { font-size: 10px; color: var(--text-muted); margin-top: 6px; }
+        .log-msg { font-size: 11px; color: #cbd5e1; background: rgba(0,0,0,0.4); padding: 8px 10px; border-radius: 8px; margin-top: 8px; line-height: 1.4; }
+
+        .badge-cut { color: var(--neon-red); background: rgba(244, 63, 94, 0.1); border: 1px solid var(--neon-red-glow); padding: 3px 8px; border-radius: 8px; font-weight: 800; font-size: 9px; font-family: 'Orbitron', sans-serif; }
+        .badge-free { color: var(--neon-green); background: rgba(16, 185, 129, 0.1); border: 1px solid var(--neon-green-glow); padding: 3px 8px; border-radius: 8px; font-weight: 800; font-size: 9px; font-family: 'Orbitron', sans-serif; }
+
+        .fake-alarm { 
+            display: none; background: rgba(244, 63, 94, 0.1); color: #fda4af; 
+            border: 1px solid var(--neon-red-glow); padding: 14px; border-radius: 14px; 
+            text-align: center; font-size: 13px; font-weight: 700; margin-top: 16px; line-height: 1.5;
+        }
+        
+        /* Modal Popup */
+        .modal-overlay {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.85); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); z-index: 2000;
+            justify-content: center; align-items: center; padding: 20px;
+        }
+        .modal-box {
+            background: #0f172a; border: 1px solid var(--neon-gold); border-radius: 24px;
+            padding: 24px; max-width: 380px; width: 100%; text-align: center; box-shadow: 0 0 50px rgba(245, 158, 11, 0.2);
+        }
+
+        .telegram-float { 
+            position: fixed; bottom: 24px; right: 24px; width: 52px; height: 52px; 
+            background: linear-gradient(135deg, #0088cc, #229ed9); border-radius: 50%; 
+            display: flex; justify-content: center; align-items: center; 
+            box-shadow: 0 10px 25px rgba(34, 158, 217, 0.5); color: white; 
+            font-size: 22px; text-decoration: none; z-index: 100; 
+        }
+        .telegram-float:hover { transform: scale(1.1); }
+        
+        .hidden { display: none !important; }
+        .text-center { text-align: center; }
+        .py-3 { padding-top: 16px; padding-bottom: 16px; }
+    </style>
+</head>
+<body>
+
+    <!-- Notice Modal Popup -->
+    <div class="modal-overlay" id="noticeModal">
+        <div class="modal-box">
+            <div style="font-size: 36px; margin-bottom: 12px;">📢</div>
+            <div style="font-family: 'Orbitron'; color: var(--neon-gold); font-size: 14px; font-weight: 800; margin-bottom: 12px; letter-spacing: 1px;">SYSTEM ANNOUNCEMENT</div>
+            <div id="modalNoticeText" style="font-size: 13px; color: var(--text-bright); line-height: 1.6; margin-bottom: 20px;"></div>
+            <button class="btn-action" style="background: var(--neon-gold); color: #000;" onclick="closeNoticeModal()">ACKNOWLEDGE 👍</button>
+        </div>
+    </div>
+
+    <div class="app-container">
+        <!-- Top Header -->
+        <div class="top-header">
+            <div class="brand-logo">⚡ SIAM API</div>
+            <button class="btn-settings" id="settingsBtn">⚙️ SETTINGS</button>
+            
+            <div class="settings-dropdown" id="settingsMenu">
+                <div class="theme-opt" onclick="setTheme('rgb')">🌈 RGB Neon (Default)</div>
+                <div class="theme-opt" onclick="setTheme('love')">💖 Love Pink</div>
+                <div class="theme-opt" onclick="setTheme('cyber')">⚡ Cyber Green</div>
+                <div class="theme-opt" onclick="setTheme('dark')">🌙 Dark Elite</div>
+            </div>
+        </div>
+
+        <!-- Main Wrapper -->
+        <div class="rgb-wrapper" id="mainWrapper">
+            <div class="main-card">
+                
+                <!-- Login View -->
+                <div id="loginBox">
+                    <span class="input-label">🔑 Enter VIP Access Key</span>
+                    <input type="text" id="keyInput" placeholder="e.g. SIAM-XXXXXX" autocomplete="off">
+                    <button class="btn-action" onclick="login()">AUTHENTICATE CONSOLE 🚀</button>
+                    <div id="fakeAlarmBox" class="fake-alarm">
+                        🚫 <b>ACCESS DENIED!</b><br>
+                        সঠিক কী (Key) প্রদান করে পুনরায় চেষ্টা করুন।
+                    </div>
+                </div>
+
+                <!-- Dashboard View -->
+                <div id="dashBox" class="hidden">
+                    
+                    <div class="user-profile">
+                        <div>
+                            <div class="user-tag">VIP ACCESS AUTHORIZED</div>
+                            <div class="user-name" id="dispKeyName">User Key</div>
+                        </div>
+                        <span class="status-online">● ACTIVE</span>
+                    </div>
+
+                    <!-- Persistent Notice Banner -->
+                    <div class="notice-banner hidden" id="noticeBanner">
+                        <span>📢</span>
+                        <span id="bannerNoticeText">No active notice</span>
+                    </div>
+
+                    <!-- Expiration Date Card -->
+                    <div class="exp-card">
+                        <div>
+                            <div class="exp-title">EXPIRATION TIMESTAMP</div>
+                            <div class="exp-value" id="dispExpDate">Unlimited / Lifetime</div>
+                        </div>
+                        <div style="font-size: 22px;">⏳</div>
+                    </div>
+
+                    <div class="grid-stats">
+                        <div class="stat-card green">
+                            <div class="title">CREDITS REMAINING</div>
+                            <div class="value" id="remLimit" style="color: var(--neon-green);">0</div>
+                        </div>
+                        <div class="stat-card red">
+                            <div class="title">CREDITS CONSUMED</div>
+                            <div class="value" id="usedLimit" style="color: var(--neon-red);">0</div>
+                        </div>
+                        <div class="stat-card cyan">
+                            <div class="title">TOTAL API CALLS</div>
+                            <div class="value" id="totalCalls" style="color: var(--neon-cyan);">0</div>
+                        </div>
+                        <div class="stat-card purple">
+                            <div class="title">REFUNDS / FREE</div>
+                            <div class="value" id="totalRefunds" style="color: var(--neon-purple);">0</div>
+                        </div>
+                    </div>
+
+                    <div class="usage-card">
+                        <div class="usage-header">
+                            <span>DAILY CONSUMPTION LIMIT</span>
+                            <span class="usage-text" id="usageText">0 / 0</span>
+                        </div>
+                        <div class="progress-bar-bg">
+                            <div class="rgb-progress-fill" id="progressFill"></div>
+                        </div>
+                    </div>
+
+                    <!-- Ready API Endpoint Box -->
+                    <div class="endpoint-card">
+                        <div class="exp-title" style="color: var(--neon-cyan);">⚡ VIP ENDPOINT ROUTE</div>
+                        <div class="endpoint-url" id="endpointUrlDisp">https://Siam-api-shop.onrender.com/like?uid=TARGET_UID&key=...</div>
+                        <button class="btn-copy-sm" onclick="copyEndpoint()">COPY ENDPOINT URL 📋</button>
+                    </div>
+
+                    <div class="history-card">
+                        <div class="input-label">📌 LAST 5 EXECUTIONS PROOF</div>
+                        <div id="logsContainer">
+                            <div class="text-center py-3" style="color: var(--text-muted); font-size: 12px;">Retrieving console logs...</div>
+                        </div>
+                    </div>
+
+                    <button class="btn-action btn-logout" onclick="logout()">
+                        TERMINATE SESSION 🚪
+                    </button>
+
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <a href="https://t.me/SIAM_CODEXX" target="_blank" class="telegram-float">✈️</a>
+
+    <script>
+        let currentKey = "";
+        let audioCtx = null;
+
+        function initAudio() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        function playSound(type) {
+            initAudio();
+            if (!audioCtx) return;
+
+            const now = audioCtx.currentTime;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+
+            if (type === 'click') {
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(600, now);
+                osc.frequency.exponentialRampToValueAtTime(200, now + 0.04);
+                gain.gain.setValueAtTime(0.08, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.04);
+                osc.start(now);
+                osc.stop(now + 0.04);
+            } else if (type === 'success') {
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(440, now);
+                osc.frequency.setValueAtTime(554.37, now + 0.08);
+                osc.frequency.setValueAtTime(659.25, now + 0.16);
+                gain.gain.setValueAtTime(0.12, now);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + 0.35);
+                osc.start(now);
+                osc.stop(now + 0.35);
+            } else if (type === 'error') {
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(180, now);
+                osc.frequency.setValueAtTime(100, now + 0.12);
+                gain.gain.setValueAtTime(0.15, now);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + 0.25);
+                osc.start(now);
+                osc.stop(now + 0.25);
+            }
+        }
+
+        window.addEventListener('click', (e) => {
+            playSound('click');
+
+            const settingsBtn = document.getElementById('settingsBtn');
+            const settingsMenu = document.getElementById('settingsMenu');
+
+            if (settingsBtn.contains(e.target)) {
+                settingsMenu.classList.toggle('show');
+            } else if (!settingsMenu.contains(e.target)) {
+                settingsMenu.classList.remove('show');
+            }
+        });
+
+        function setTheme(theme) {
+            document.body.className = theme === 'rgb' ? '' : 'theme-' + theme;
+            document.getElementById('settingsMenu').classList.remove('show');
+        }
+
+        function login() {
+            const key = document.getElementById('keyInput').value.trim();
+            const fakeAlarm = document.getElementById('fakeAlarmBox');
+            const wrapper = document.getElementById('mainWrapper');
+            
+            fakeAlarm.classList.add('hidden');
+            fakeAlarm.style.display = 'none';
+            wrapper.classList.remove('error-state');
+
+            if (!key) { 
+                playSound('error');
+                alert("Please enter a valid API Key!"); 
+                return; 
+            }
+
+            fetch('/user/info', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ key: key })
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.status === 'success') {
+                    playSound('success');
+                    currentKey = key;
+
+                    document.getElementById('loginBox').classList.add('hidden');
+                    document.getElementById('dashBox').classList.remove('hidden');
+
+                    const total = data.data.total || 0;
+                    const used = data.data.used || 0;
+                    const remains = data.data.remains || 0;
+                    const dailyLimit = data.data.daily_limit || total;
+                    const dailyUsed = data.data.daily_used || used;
+                    const expiryTime = data.data.expiry_time || 0;
+                    const notice = data.data.notice || "";
+
+                    document.getElementById('dispKeyName').innerText = key;
+                    document.getElementById('remLimit').innerText = remains;
+                    document.getElementById('usedLimit').innerText = used;
+
+                    if (expiryTime > 0) {
+                        const d = new Date(expiryTime * 1000);
+                        document.getElementById('dispExpDate').innerText = d.toLocaleDateString() + ' ' + d.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+                    } else {
+                        document.getElementById('dispExpDate').innerText = "Unlimited / Lifetime";
+                    }
+
+                    document.getElementById('endpointUrlDisp').innerText = `https://Siam-like-api-shop.vercel.app/like?uid=TARGET_UID&region=bd&key=${key}`;
+
+                    if (notice && notice.trim() !== "") {
+                        document.getElementById('modalNoticeText').innerText = notice;
+                        document.getElementById('bannerNoticeText').innerText = notice;
+                        
+                        document.getElementById('noticeBanner').classList.remove('hidden');
+                        document.getElementById('noticeModal').style.display = 'flex';
+                    }
+
+                    document.getElementById('usageText').innerText = `${dailyUsed} / ${dailyLimit}`;
+                    const percent = dailyLimit > 0 ? (dailyUsed / dailyLimit) * 100 : 0;
+                    document.getElementById('progressFill').style.width = Math.min(percent, 100) + '%';
+
+                    fetchUserLogs(key);
+                } else {
+                    playSound('error');
+                    wrapper.classList.add('error-state');
+                    fakeAlarm.style.display = 'block';
+                }
+            })
+            .catch(() => { 
+                playSound('error');
+                wrapper.classList.add('error-state');
+                fakeAlarm.innerHTML = "❌ <b>SERVER ERROR!</b><br>সার্ভারে সংযোগ বিচ্ছিন্ন হয়েছে!";
+                fakeAlarm.style.display = 'block';
+            });
+        }
+
+        function closeNoticeModal() {
+            document.getElementById('noticeModal').style.display = 'none';
+        }
+
+        function copyEndpoint() {
+            const url = document.getElementById('endpointUrlDisp').innerText;
+            navigator.clipboard.writeText(url);
+            alert("Ready API Endpoint Copied to Clipboard! 🚀");
+        }
+
+        function fetchUserLogs(key) {
+            fetch('/api/get-logs', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ key: key })
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.status === 'success') {
+                    document.getElementById('totalCalls').innerText = data.total_calls || 0;
+                    document.getElementById('totalRefunds').innerText = data.total_refunds || 0;
+
+                    const logsContainer = document.getElementById('logsContainer');
+                    const logs = data.logs || [];
+
+                    if (logs.length > 0) {
+                        logsContainer.innerHTML = logs.map(log => {
+                            const fullResp = log.full_response || {};
+                            const uid = log.uid || fullResp.UID || 'N/A';
+                            const nickname = fullResp.PlayerNickname || 'User';
+                            const likesGiven = log.likes_given !== undefined ? log.likes_given : (fullResp.LikesGivenByAPI || 0);
+                            const time = log.time || 'N/A';
+                            const isDeducted = log.credit_deducted;
+                            const message = fullResp.Message || fullResp.error || 'No response message';
+
+                            const badgeHTML = isDeducted 
+                                ? `<span class="badge-cut">DEDUCTED (-1)</span>` 
+                                : `<span class="badge-free">REFUNDED / FREE</span>`;
+
+                            return `
+                                <div class="log-item">
+                                    <div class="log-row">
+                                        <div>
+                                            <div class="log-name">${nickname}</div>
+                                            <div class="log-uid">UID: ${uid}</div>
+                                        </div>
+                                        <div style="text-align:right;">
+                                            ${badgeHTML}
+                                            <div class="log-likes">+${likesGiven} LIKES 👍</div>
+                                        </div>
+                                    </div>
+                                    <div class="log-time">Time: ${time}</div>
+                                    <div class="log-msg">${message}</div>
+                                </div>
+                            `;
+                        }).join('');
+                    } else {
+                        logsContainer.innerHTML = `<div class="text-center py-3" style="color:var(--text-muted);">No logs found for this session</div>`;
+                    }
+                }
+            })
+            .catch(() => {
+                document.getElementById('logsContainer').innerHTML = `<div class="text-center py-3" style="color:var(--neon-red); font-size:11px;">Failed to synchronize log data!</div>`;
+            });
+        }
+
+        function logout() {
+            document.getElementById('loginBox').classList.remove('hidden');
+            document.getElementById('dashBox').classList.add('hidden');
+            document.getElementById('keyInput').value = '';
+            document.getElementById('fakeAlarmBox').style.display = 'none';
+            document.getElementById('noticeBanner').classList.add('hidden');
+            document.getElementById('mainWrapper').classList.remove('error-state');
+        }
+    </script>
+</body>
+</html>
